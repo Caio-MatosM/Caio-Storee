@@ -1,0 +1,789 @@
+var PerfitOptIn = PerfitOptIn || {};
+
+PerfitOptIn['CeykuPSs'] = (function () {
+    /*
+    Form Data
+    ******************************************************************************/
+    var id = 'CeykuPSs',
+        action = 'https://pubapi.myperfit.com/v2/optin/santanastorez/',
+        form = {"title":"VOCÊ GANHOU 5% DE DESCONTO","text":"Basta colocar seus dados que enviaremos um cupom no seu email para que você aproveite!","buttonText":"Adquirir","footer":"Receberá um email para confirmar sua inscrição","redirect":"","successMessage":"Muito obrigado! Lembre-se de revisar sua caixa de entrada para confirmar a inscrição.","interestsText":"","config":"{\"styles\":{\"headerBackgroundColor\":\"#C9EEFA\",\"backgroundColor\":\"#EEF5FF\",\"buttonBackgroundColor\":\"#000000\",\"headerTextColor\":\"#000000\",\"buttonTextColor\":\"#F5F5F5\",\"textColor\":\"#5D5D5D\",\"textAlign\":\"center\",\"titleInBody\":true,\"maxWidth\":\"550px\"},\"layout\":\"default\",\"perfitAd\":true,\"fonts\":{\"text\":{},\"title\":{}},\"isTiendanube\":true}","fields":[{"id":3,"displayName":"Email","format":"EMAIL","required":true},{"id":1,"displayName":"Nome","format":"TEXT","required":false}],"interests":[]};
+    /*
+
+    Form Logic
+
+    ******************************************************************************/
+
+    var i18n = {
+        es: {
+            male: 'Masculino',
+            female: 'Femenino',
+            gender: 'Género',
+            language: 'Idioma',
+            submitError: 'Ocurrió un error, por favor intenta nuevamente.',
+            submitManyAttempsError: 'Demasiadas solicitudes al servidor. Por favor, inténtalo de nuevo más tarde.',
+            perfitAdText: 'Creado usando Perfit',
+            perfitAdTextOn: 'Creado usando Marketing Nube',
+            perfitAdUrl: 'https://www.perfit.com',
+            perfitAdUrlOn: 'https://www.tiendanube.com/soluciones/marketing-nube',
+        },
+        pt: {
+            male: 'Masculino',
+            female: 'Feminino',
+            gender: 'Género',
+            language: 'Língua',
+            submitError: 'Ocorreu um erro. Por favor, tente novamente.',
+            submitManyAttempsError: 'Muitas solicitações ao servidor. Por favor, tente novamente mais tarde.',
+            perfitAdText: 'Criado usando Perfit',
+            perfitAdTextOn: 'Criado usando Nuvem Marketing',
+            perfitAdUrl: 'https://www.perfit.com',
+            perfitAdUrlOn: 'https://www.nuvemshop.com.br/solucoes/nuvem-marketing',
+        },
+        en: {
+            male: 'Male',
+            female: 'Female',
+            gender: 'Gender',
+            language: 'Language',
+            submitError: 'An error occurred, please try again.',
+            submitManyAttempsError: 'Too many requests to the server. Please try again later.',
+            perfitAdText: 'Created using Perfit',
+            perfitAdTextOn: 'Created using Nuvem Marketing',
+            perfitAdUrl: 'https://www.perfit.com',
+            perfitAdUrlOn: 'https://www.nuvemshop.com.br/solucoes/nuvem-marketing',
+        },
+    },
+    i18nRules = {
+        es: {
+            EMAIL: {
+                regex: /^([a-zA-Z0-9_\.-]+)@([\da-zA-Z\.-]+)\.([a-zA-Z\.]{2,6})$/,
+                message: 'Ingresa una dirección de email válida.',
+            },
+            URL: {
+                regex: /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/,
+                message: 'Ingresa una URL válida.',
+            },
+            DATE: {
+                regex: /^(0[1-9]|[12][0-9]|3[01])[-.](0[1-9]|1[012])[-.](19|20)\d\d$/,
+                message: 'Ingresa una fecha con formato DD-MM-AAAA.',
+            },
+            INT: {
+                regex: /^[\d\,\.]+$/,
+                message: 'Ingresa un número entero.',
+            },
+            TEXT: {
+                regex: /^.+$/,
+                message: 'Ingresa un texto válido.',
+            },
+            REQUIRED: {
+                regex: /^$|\s+/,
+                message: 'Completa este campo para continuar.',
+            },
+        },
+        pt: {
+            EMAIL: {
+                regex: /^([a-zA-Z0-9_\.-]+)@([\da-zA-Z\.-]+)\.([a-zA-Z\.]{2,6})$/,
+                message: 'Insira um email válido.',
+            },
+            URL: {
+                regex: /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/,
+                message: 'Ingrese una URL válida.',
+            },
+            DATE: {
+                regex: /^(0[1-9]|[12][0-9]|3[01])[-.](0[1-9]|1[012])[-.](19|20)\d\d$/,
+                message: 'Insira uma data com formato DD-MM-AAAA.',
+            },
+            INT: {
+                regex: /^[\d\,\.]+$/,
+                message: 'Insira um número inteiro.',
+            },
+            TEXT: {
+                regex: /^.+$/,
+                message: 'Insira um texto válido.',
+            },
+            REQUIRED: {
+                regex: /^$|\s+/,
+                message: 'Complete este campo para continuar.',
+            },
+        },
+        en: {
+            EMAIL: {
+                regex: /^([a-zA-Z0-9_\.-]+)@([\da-zA-Z\.-]+)\.([a-zA-Z\.]{2,6})$/,
+                message: 'Insert a valid email address.',
+            },
+            URL: {
+                regex: /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/,
+                message: 'Insert a valid URL.',
+            },
+            DATE: {
+                regex: /^(0[1-9]|[12][0-9]|3[01])[-.](0[1-9]|1[012])[-.](19|20)\d\d$/,
+                message: 'Insert a date with format DD-MM-YYYY.',
+            },
+            INT: {
+                regex: /^[\d\,\.]+$/,
+                message: 'Insert a valid integer.',
+            },
+            TEXT: {
+                regex: /^.+$/,
+                message: 'Insert a valid text.',
+            },
+            REQUIRED: {
+                regex: /^$|\s+/,
+                message: 'Complete this field to continue.',
+            },
+        },
+    },
+    rules = i18nRules.es,
+    defaultLayout = {
+        partials: {
+            layout: '<form id="optin-form-{{id}}" class="p-optin p-layout-{{layout}}" action="{{action}}" method="POST" accept-charset="UTF-8" data-ajax="{{ajax}}">{{header}}<div class="p-body">{{titleBlock}}{{textBlock}}{{_redirect}}{{_fields}}<div class="p-interests"><p class="p-interests-text">{{interestsText}}</p>{{_interests}}</div><button {{buttonDomId}} class="p-submit" type="submit">{{buttonText}}</button>{{footerBlock}}{{perfitAdBlock}}</div></form>',
+            closeButton: '<div class="p-close" id="p-close">&times;</div>',
+            titleBlock: '<p class="p-title">{{title}}</p>',
+            textBlock: '<p class="p-text">{{text}}</p>',
+            footerBlock: '<p class="p-footer">{{footer}}</p>',
+            header: '<div class="p-header"><div class="p-title">{{title}}</div><div class="p-close" id="p-close">&times;</div></div>',
+            redirect: '<input type="hidden" name="redirect" value="{{redirect}}">',
+            field: '<div class="p-field"><label><span>{{displayName}}</span></label><input type="text" maxlength="100" name="fields[{{id}}]" placeholder="{{placeholder}}" {{required}} data-validate={{format}} {{regex}} {{message}} {{domId}}></div>',
+            fieldSelect:
+                '<div class="p-field"><label><span>{{displayName}}</span></label><select name="fields[{{id}}]" {{required}} {{domId}}><option value="" disabled selected>{{placeholder}}</option>{{fieldOptions}}</select></div>',
+            fieldOption: '<option value="{{option}}">{{option}}</option>',
+            selects: {
+                gender: '<div class="p-field"><label><span>{{displayName}}</span></label><select name="fields[{{id}}]" {{required}} class="p-select"><option value="" disabled selected>{{gender}}</option><option value="M">{{male}}</option><option value="F">{{female}}</option></select></div>',
+                language:
+                    '<div class="p-field"><label><span>{{displayName}}</span></label><select name="fields[{{id}}]" {{required}} class="p-select"><option value="" disabled selected>{{language}}</option><option value="es">Espa&ntilde;ol</option><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option><option value="pt">Português</option></select></div>',
+                format: '<div class="p-field"><label><span>{{displayName}}</span></label><div><label><input type="radio" checked="checked" value="HTML" name="fields[{{id}}]"> HTML</label></div><div><label><input type="radio" value="TXT" name="fields[{{id}}]"> TXT</label></div></div>',
+            },
+            interests:
+                '<div class="p-interest"><label><input type="checkbox" name="interests[]" value="{{id}}" {{checked}}>{{displayName}}</label></div>',
+            //test intereses con select
+            // layout: '<form id="optin-form-{{id}}" class="p-optin" action="{{action}}" method="POST" accept-charset="UTF-8" data-ajax="{{ajax}}">{{header}}<div class="p-body"><p>{{text}}</p>{{_redirect}}{{_fields}}<div class="p-interests"><p class="p-interests-text">{{interestsText}}</p><select name="interest[]">{{_interests}}</select></div><p>{{footer}}</p><button class="p-submit" type="submit">{{buttonText}}</button></div></form>',
+            // interests:
+            //     '<option value="{{id}}">{{displayName}}</option>',
+            success: '<div class="p-success">{{message}}</div>',
+            button: '<button id="p-open" class="p-open">{{buttonText}}</button>',
+            error: '<p class="p-error-message">{{error}}</p>',
+            spinner:
+                '<svg class="p-spinner" viewBox="0 0 50 50"><circle cx="25" cy="25" r="20" fill="none" stroke-width="5"></circle></svg>',
+            perfitAdBlock:
+                '<div class="p-perfit-ad"><a href="{{perfitAdUrl}}?utm_source=footer_ad_optin&utm_campaign={{account}}" target="_blank">{{perfitAdText}}</a></div>',
+        },
+        styles: {
+            headerBackgroundColor: {
+                selector: '.p-optin{{id}} div.p-header',
+                property: 'background-color',
+            },
+            headerTextColor: {
+                selector: '.p-optin{{id}} div.p-header, .p-optin{{id}} div.p-body p.p-title',
+                property: 'color',
+            },
+            buttonBackgroundColor: {
+                selector: '.p-optin{{id}} .p-body button, div.p-button button.p-open',
+                property: 'background-color',
+            },
+            buttonTextColor: {
+                selector: '.p-optin{{id}} .p-body button, div.p-button button.p-open',
+                property: 'color',
+            },
+            textColor: {
+                selector:
+                    '.p-optin{{id}} div.p-body p:not(.p-error-message):not(.p-title), .p-optin{{id}} div.p-body .p-success, .p-optin{{id}} div.p-body label, .p-perfit-ad a',
+                property: 'color',
+            },
+            backgroundColor: {
+                selector: '.p-optin{{id}} div.p-body',
+                property: 'background-color',
+            },
+            image: {
+                selector: '.p-optin{{id}} div.p-col-image',
+                property: 'background-image',
+            },
+            imageSize: {
+                selector: '.p-optin{{id}} div.p-col-image',
+                property: 'background-size',
+            },
+            landingBackground: {
+                selector: 'body.p-landing',
+                property: 'background',
+            },
+            backgroundImage: {
+                selector: '.p-optin{{id}} div.p-body',
+                property: 'background-image',
+            },
+            backgroundImageSize: {
+                selector: '.p-optin{{id}} div.p-body',
+                property: 'background-size',
+            },
+            textAlign: {
+                selector: '.p-optin{{id}} .p-body p',
+                property: 'text-align',
+            },
+            maxWidth: {
+                selector: 'form.p-optin{{id}}',
+                property: 'max-width',
+            },
+        },
+    };
+var layouts = {
+        default: defaultLayout,
+        leftImage: {
+            partials: Object.assign({}, defaultLayout.partials, {
+                layout: '<form id="optin-form-{{id}}" class="p-optin p-layout-{{layout}}" action="{{action}}" method="POST" accept-charset="UTF-8" data-ajax="{{ajax}}">{{header}}<div class="p-body"><div class="p-grid"><div class="p-col p-col-image"></div><div class="p-col p-col-form">{{titleBlock}}{{textBlock}}{{_redirect}}{{_fields}}<div class="p-interests"><p class="p-interests-text">{{interestsText}}</p>{{_interests}}</div><button class="p-submit" type="submit">{{buttonText}}</button>{{footerBlock}}{{perfitAdBlock}}</div></div></form>',
+            }),
+            styles: defaultLayout.styles,
+        },
+        rightImage: {
+            partials: Object.assign({}, defaultLayout.partials, {
+                layout: '<form id="optin-form-{{id}}" class="p-optin p-layout-{{layout}}" action="{{action}}" method="POST" accept-charset="UTF-8" data-ajax="{{ajax}}">{{header}}<div class="p-body"><div class="p-grid"><div class="p-col p-col-form">{{titleBlock}}{{textBlock}}{{_redirect}}{{_fields}}<div class="p-interests"><p class="p-interests-text">{{interestsText}}</p>{{_interests}}</div><button {{buttonDomId}} class="p-submit" type="submit">{{buttonText}}</button>{{footerBlock}}{{perfitAdBlock}}</div><div class="p-col p-col-image"></div></div></form>',
+            }),
+            styles: defaultLayout.styles,
+        },
+        inline: {
+            partials: Object.assign({}, defaultLayout.partials, {
+                layout: '<form id="optin-form-{{id}}" class="p-optin p-layout-{{layout}}" action="{{action}}" method="POST" accept-charset="UTF-8" data-ajax="{{ajax}}">{{header}}<div class="p-body">{{titleBlock}}{{textBlock}}<div class="p-inline-fields">{{_redirect}}{{_fields}}<button {{buttonDomId}} class="p-submit" type="submit">{{buttonText}}</button></div>{{footerBlock}}{{perfitAdBlock}}</div></form>',
+            }),
+            styles: defaultLayout.styles,
+        },
+        topImage: {
+            partials: Object.assign({}, defaultLayout.partials, {
+                layout: '<form id="optin-form-{{id}}" class="p-optin p-layout-{{layout}}" action="{{action}}" method="POST" accept-charset="UTF-8" data-ajax="{{ajax}}">{{header}}<div class="p-body"><div class="p-grid"><div class="p-col p-col-image"></div><div class="p-col p-col-form">{{titleBlock}}{{textBlock}}{{_redirect}}{{_fields}}<div class="p-interests"><p class="p-interests-text">{{interestsText}}</p>{{_interests}}</div><button {{buttonDomId}} class="p-submit" type="submit">{{buttonText}}</button>{{footerBlock}}{{perfitAdBlock}}</div></div></form>',
+            }),
+            styles: defaultLayout.styles,
+        },
+    },
+    layout = layouts.default,
+    partials = layout.partials,
+    selects = {
+        4: 'gender',
+        5: 'language',
+        7: 'format',
+    },
+    data = {
+        _redirect: '',
+        _fields: '',
+        _interests: '',
+    },
+    el = {},
+    t = function (string, values) {
+        var value, regex;
+        for (value in values) {
+            if (values.hasOwnProperty(value)) {
+                regex = new RegExp('{{' + value + '}}', 'g');
+                string = string.replace(regex, values[value]);
+            }
+        }
+        return string;
+    },
+    validateFields = function (e) {
+        var i = 0,
+            fields = e.target.elements,
+            field,
+            validate,
+            required,
+            pattern,
+            errorMessages = document.getElementsByClassName('p-error-message');
+        isValid = true;
+        //clean prev errors
+        while (errorMessages.length > 0) {
+            errorMessages[0].parentNode.removeChild(errorMessages[0]);
+        }
+
+        // validate each field
+        for (i = 0, field = ''; (field = fields[i++]); ) {
+            if (field.localName !== 'input' && field.localName !== 'select') continue;
+
+            if (field.getAttribute('data-validate') === 'EMAIL') {
+                field.value = field.value.trim();
+            }
+
+            field.className = '';
+            validate = field.getAttribute('data-validate') || false;
+            required = field.getAttribute('data-required') || false;
+
+            customRegex = field.getAttribute('data-regex') || false;
+            customMessage = field.getAttribute('data-message') || false;
+
+            if (required && field.value === '') {
+                isValid = false;
+                field.className = 'p-error';
+                field.insertAdjacentHTML(
+                    'afterend',
+                    t(partials.error, {
+                        error: rules.REQUIRED.message,
+                    })
+                );
+            } else if (validate && !customRegex && field.value !== '') {
+                pattern = new RegExp(rules[validate].regex);
+                if (!pattern.test(field.value)) {
+                    isValid = false;
+                    field.className = 'p-error';
+                    field.insertAdjacentHTML(
+                        'afterend',
+                        t(partials.error, {
+                            error: rules[validate].message,
+                        })
+                    );
+                }
+            } else if (customRegex && field.value !== '') {
+                pattern = new RegExp(customRegex);
+                if (!pattern.test(field.value)) {
+                    isValid = false;
+                    field.className = 'p-error';
+                    field.insertAdjacentHTML(
+                        'afterend',
+                        t(partials.error, {
+                            error: customMessage,
+                        })
+                    );
+                }
+            }
+        }
+        if (!isValid) {
+            e.preventDefault();
+        }
+        return isValid;
+    },
+    closePopUp = function (e) {
+        // el.body.className = bodyClasses;
+        el.body.classList.remove('p-popup-open');
+        el.popup.className = 'p-layer p-closed';
+
+        if (callbacks.closed && callbacks.closed instanceof Function) {
+            callbacks.closed();
+        }
+    },
+    openPopUp = function (e) {
+        // el.body.className = bodyClasses + ' p-popup-open';
+        el.body.classList.add('p-popup-open');
+        el.popup.className = 'p-layer';
+        setTimeout(() => {
+            el.popup.className = 'p-layer p-opened';
+        }, 1);
+
+        if (callbacks.opened && callbacks.opened instanceof Function) {
+            callbacks.opened();
+        }
+    },
+    saveCookie = function () {
+        var expires = new Date(),
+            days = 365,
+            domain = location.host;
+        if (domain.startsWith('www')) {
+            domain = domain.replace('www', '');
+        } else if (domain) {
+            domain = '.' + domain;
+        }
+        expires.setMilliseconds(expires.getMilliseconds() + days * 864e5);
+        document.cookie = 'p-optin=1; path=/ ; expires=' + expires.toUTCString() + ' ; domain=' + domain;
+    },
+    readCookie = function () {
+        var result,
+            key = 'p-optin';
+        return (result = new RegExp('(?:^|; )' + encodeURIComponent(key) + '=([^;]*)').exec(document.cookie))
+            ? result[1]
+            : null;
+    },
+    simpleMarkdown = function (mdText) {
+        var mdHTML = mdText
+            .replace(/\[(.*?)\]\(\)/gm, '<a target="_blank" href="$1">$1</a>')
+            .replace(/\[(.*?)\]\((.*?)\)/gm, '<a target="_blank" href="$2">$1</a>')
+            .replace(/\*\*\*(.*)\*\*\*/gm, '<b><em>$1</em></b>')
+            .replace(/\*\*(.*)\*\*/gm, '<b>$1</b>')
+            .replace(/\*([\w \d]*)\*/gm, '<em>$1</em>')
+            .replace(/___(.*)___/gm, '<b><em>$1</em></b>')
+            .replace(/__(.*)__/gm, '<u>$1</u>')
+            .replace(/_(.*)_/gm, '<b>$1</b>')
+            .replace(/ *\\n/g, '<br/>');
+
+        return mdHTML.trim();
+    },
+    i,
+    j,
+    current,
+    template,
+    script,
+    bindSubmit,
+    bodyClasses,
+    html = '',
+    isValid = true,
+    lang = 'es',
+    config = {},
+    callbacks = { opened: undefined, closed: undefined, submitted: undefined },
+    setCallbacks = function ({ opened, closed, submitted }) {
+        if (opened && opened instanceof Function) {
+            callbacks.opened = opened;
+        }
+        if (closed && closed instanceof Function) {
+            callbacks.closed = closed;
+        }
+        if (submitted && submitted instanceof Function) {
+            callbacks.submitted = submitted;
+        }
+    };
+
+try {
+    if (form.config) {
+        config = JSON.parse(form.config);
+    }
+} catch (error) {
+    console.error('Invalid custom config');
+}
+
+if (config.layout) {
+    layout = layouts[config.layout];
+    if (!layout) layout = layouts['default'];
+}
+partials = layout.partials;
+
+// AJAX configuration
+form.ajax = form.redirect.length ? false : true;
+
+// Set the action
+form.action = action + id;
+
+// Set the ID
+form.id = id;
+
+//Browser lang
+var navLocale = navigator.language || navigator.userLanguage;
+if (navLocale) {
+    var navLang = navLocale.substr(0, 2);
+    if (i18nRules[navLang]) {
+        lang = navLang;
+    }
+}
+
+rules = i18nRules[lang];
+
+var titleInBody = config.styles && config.styles.titleInBody;
+
+// Set the header
+if (form.title) {
+    form.title = simpleMarkdown(form.title);
+}
+form.header = form.title !== '' && !titleInBody ? t(partials.header, form) : t(partials.closeButton, form);
+
+form.titleBlock = form.title !== '' && titleInBody ? t(partials.titleBlock, form) : '';
+
+// Set the header
+if (form.text) {
+    form.text = simpleMarkdown(form.text);
+}
+form.textBlock = form.text === '' ? '' : t(partials.textBlock, form);
+
+// Set the footer
+if (form.footer) {
+    form.footer = simpleMarkdown(form.footer);
+}
+form.footerBlock = form.footer === '' ? '' : t(partials.footerBlock, form);
+
+// Set the Ad
+let account = '';
+try {
+    account = action.replace('https://pubapi.myperfit.com/v2/optin/', '').replace('/', '');
+} catch (err) {}
+
+var isTiendaNube = window.LS != null;
+
+form.perfitAdBlock = config.perfitAd
+    ? t(partials.perfitAdBlock, {
+          perfitAdText: isTiendaNube ? i18n[lang].perfitAdTextOn : i18n[lang].perfitAdText,
+          perfitAdUrl: isTiendaNube ? i18n[lang].perfitAdUrlOn : i18n[lang].perfitAdUrl,
+          account,
+      })
+    : '';
+
+form.layout = config.layout || 'default';
+
+var customFieldsConfig = config.fields || {};
+
+if (customFieldsConfig['submit'] && customFieldsConfig['submit'].domId) {
+    form.buttonDomId = 'id="' + customFieldsConfig['submit'].domId + '"';
+} else {
+    form.buttonDomId = '';
+}
+
+// Render the form
+html = html + t(partials.layout, form);
+
+// Render redirect
+data._redirect = t(partials.redirect, form);
+
+// Render fields
+for (i = 0; i < form.fields.length; i++) {
+    current = form.fields[i];
+    current.required = current.required ? 'data-required="true"' : '';
+    current.placeholder = current.format === 'DATE' ? 'DD-MM-AAAA' : current.displayName;
+
+    var idStr = form.fields[i].id.toString();
+
+    if (customFieldsConfig[idStr] && customFieldsConfig[idStr].domId) {
+        current.domId = 'id="' + customFieldsConfig[idStr].domId + '"';
+    } else {
+        current.domId = '';
+    }
+
+    if (customFieldsConfig[idStr] && customFieldsConfig[idStr].validator) {
+        var customValidator = customFieldsConfig[idStr].validator;
+        if (customValidator.regex) {
+            current.regex = 'data-regex="' + customValidator.regex + '"';
+        }
+        if (customValidator.message) {
+            current.message = 'data-message="' + customValidator.message + '"';
+        }
+    } else {
+        current.regex = '';
+        current.message = '';
+    }
+
+    if (selects[current.id] !== undefined) {
+        current.male = i18n[lang].male;
+        current.female = i18n[lang].female;
+        current.gender = i18n[lang].gender;
+        current.language = i18n[lang].language;
+        template = partials.selects[selects[current.id]];
+    } else {
+        if (customFieldsConfig[idStr] && customFieldsConfig[idStr].options) {
+            current.fieldOptions = '';
+            for (j = 0; j < customFieldsConfig[idStr].options.length; j++) {
+                current.fieldOptions += t(partials.fieldOption, { option: customFieldsConfig[idStr].options[j] });
+            }
+
+            template = partials.fieldSelect;
+        } else {
+            template = partials.field;
+        }
+    }
+    data._fields += t(template, current);
+}
+
+// Render interests
+for (i = 0; i < form.interests.length; i++) {
+    current = form.interests[i];
+    current.checked = current.selected ? 'checked' : '';
+    current.displayName = current.displayName.replace(
+        /\[([^\]]+)\]\(([^\)]+)\)/,
+        '<a target="_blank" href="$2">$1</a>'
+    );
+    data._interests += t(partials.interests, current);
+}
+
+// Add fields to the form
+html = t(html, data);
+
+// Select the container
+el.container = document.getElementById('optin-' + id);
+
+// Select the body
+el.body = document.getElementsByTagName('body')[0];
+bodyClasses = el.body.className;
+
+// Add class acording to type
+form.type = el.container.getAttribute('data-type') || 'inline';
+el.container.className = 'p-' + form.type;
+
+// Inline form
+if (form.type === 'inline') {
+    el.container.innerHTML = html;
+    el.form = el.container.childNodes[0];
+}
+
+// Pop-Up form
+if (form.type === 'popup' || form.type === 'button') {
+    if (form.type === 'popup') {
+        form.mode = el.container.getAttribute('data-mode') || 'once';
+    }
+    el.popup = document.createElement('div');
+    el.popup.innerHTML = html;
+    el.form = el.popup.childNodes[0];
+    el.body.appendChild(el.popup);
+
+    // If the cookie is found, close the pop-up
+    if (readCookie() || (form.mode !== 'always' && form.mode !== 'once')) {
+        closePopUp();
+    } else {
+        openPopUp();
+    }
+
+    // Bind Pop-Up close button
+    el.close = el.popup.querySelectorAll('.p-close')[0];
+    if (el.close) {
+        if (el.close.addEventListener) {
+            el.close.addEventListener('click', closePopUp, false);
+        } else if (el.close.attachEvent) {
+            //IE8 compatib - deprecar?
+            el.close.attachEvent('onclick', closePopUp);
+        }
+    }
+
+    // Bind click outside
+    var clickableLayer = document.createElement('div');
+    clickableLayer.className = 'p-close-layer';
+    clickableLayer.addEventListener('click', closePopUp, false);
+    el.popup.insertBefore(clickableLayer, el.popup.firstChild);
+
+    if (form.mode === 'once') {
+        saveCookie();
+    }
+}
+
+// Button
+if (form.type === 'button') {
+    el.container.innerHTML = t(partials.button, form);
+    closePopUp();
+
+    // Bind Pop-Up open button
+    el.open = document.getElementById('p-open');
+    if (el.open.addEventListener) {
+        el.open.addEventListener('click', openPopUp, false);
+    } else if (el.open.attachEvent) {
+        el.open.attachEvent('onclick', openPopUp);
+    }
+}
+
+// Bind form submission
+el.form.addEventListener('submit', validateFields, false);
+
+// Apply custom styling
+var buildStyle = function (name, value) {
+    if (!value) return '';
+    if (!layout.styles[name]) {
+        // console.error('Invalid Perfit form style: ' + name);
+        return '';
+    }
+    var style =
+        layout.styles[name].selector.replace(/{{id}}/g, '#optin-form-' + id) +
+        '{' +
+        layout.styles[name].property +
+        ':' +
+        value +
+        '}\n';
+    return style;
+};
+var customCss = '';
+if (config.styles) {
+    for (var style in config.styles) {
+        if (config.styles.hasOwnProperty(style)) {
+            customCss += buildStyle(style, config.styles[style]);
+        }
+    }
+}
+if (config.customCss) {
+    customCss += config.customCss;
+}
+var headTag = document.getElementsByTagName('head')[0];
+
+if (customCss) {
+    var customStyleTag = document.createElement('style');
+    customStyleTag.type = 'text/css';
+    customStyleTag.innerHTML = customCss;
+    headTag.appendChild(customStyleTag);
+}
+if (
+    config.fonts &&
+    ((config.fonts.title && config.fonts.title.family) || (config.fonts.text && config.fonts.text.family))
+) {
+    var customFontsTag = document.createElement('style');
+    customFontsTag.rel = 'stylesheet';
+    customFontsTag.innerHTML = '@import url(https://fonts.googleapis.com/css2?display=swap';
+    if (config.fonts.text && config.fonts.text.family) {
+        customFontsTag.innerHTML +=
+            '&family=' +
+            encodeURIComponent(
+                config.fonts.text.family + (config.fonts.text.weight ? ':wght@' + config.fonts.text.weight : '')
+            );
+    }
+    if (config.fonts.title && config.fonts.title.family) {
+        customFontsTag.innerHTML +=
+            '&family=' +
+            encodeURIComponent(
+                config.fonts.title.family + (config.fonts.title.weight ? ':wght@' + config.fonts.title.weight : '')
+            );
+    }
+
+    customFontsTag.innerHTML += ');\n';
+    if (config.fonts.text && config.fonts.text.family) {
+        customFontsTag.innerHTML +=
+            '#optin-form-' + id + ' {font-family: ' + config.fonts.text.family + ' !important}\n';
+    }
+    if (config.fonts.title && config.fonts.title.family) {
+        customFontsTag.innerHTML +=
+            '#optin-form-' + id + '.p-optin .p-title {font-family: ' + config.fonts.title.family + ' !important}\n';
+    }
+
+    headTag.insertBefore(customFontsTag, headTag.firstChild);
+}
+
+// Manage AJAX submissions
+if (window.forceAjax || form.ajax) {
+    // Bind form sumbit event
+    bindSubmit = function () {
+        const form = document.querySelector('#optin-form-' + id);
+
+        form.addEventListener('submit', function (e) {
+            const content = form.querySelector('.p-col-form')
+                    ? form.querySelector('.p-col-form')
+                    : form.querySelector('.p-body'),
+                button = form.querySelector('.p-submit');
+
+            e.preventDefault();
+            if (isValid) {
+                content.style.minHeight = content.clientHeight + 'px';
+                button.style.minHeight = button.clientHeight + 'px';
+                button.style.minWidth = button.clientWidth + 'px';
+                button.innerHTML = layout.partials.spinner;
+                button.setAttribute('disbled', true);
+                form.classList.add('p-submitting');
+
+                const formData = new FormData(form);
+                const formDataString = new URLSearchParams(formData).toString();
+
+                fetch(form.action, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: formDataString,
+                })
+                    .then((res) => {
+                        if (res.ok) {
+                            return res.json();
+                        }
+
+                        const error = new Error();
+                        error.status = res.status;
+                        throw error;
+                    })
+                    .then((json) => {
+                        content.innerHTML = t(partials.success, {
+                            message: json.data.userMessage,
+                        });
+                        if (callbacks.submitted && callbacks.submitted instanceof Function) {
+                            callbacks.submitted();
+                        }
+                        saveCookie();
+                    })
+                    .catch((error) => {
+                        if (error.status === 429) {
+                            alert(i18n[lang].submitManyAttempsError);
+                        } else {
+                            alert(i18n[lang].submitError);
+                        }
+                    });
+
+                if (window.Perfit) {
+                    window.Perfit('identify', { email: formData.get('fields[3]') });
+                }
+            }
+        });
+    };
+
+    bindSubmit();
+}
+
+//Export API
+return {
+    open: openPopUp,
+    close: closePopUp,
+    form: form,
+    config: config,
+    setCallbacks: setCallbacks,
+};
+})();

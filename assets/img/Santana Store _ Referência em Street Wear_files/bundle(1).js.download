@@ -1,0 +1,20 @@
+(() => {
+                window.CA_URL = 'https://app.cashing.com.br/api/';
+                window.CA_OPTS = {"warnme":{"min_stock":true,"email_body":"Olha o que acabou de voltar para nosso estoque!","button_icon":true,"button_text":"Avise-me quando chegar!","email_title":"O produto que voc\u00ea queria chegou!","form_message":"N\u00f3s te enviaremos um email, quando esse produto estiver dispon\u00edvel novamente!","email_subject":"CHEGOU O PRODUTO QUE VOC\u00ca QUERIA \u2705","email_button_text":"Quero aproveitar agora!","email_title_color":"#04ff00","form_finish_message":"Agradecemos pela sua solicita\u00e7\u00e3o! Assim que o produto estiver dispon\u00edvel novamente, n\u00f3s te avisaremos por email.","button_border_radius":"50px","form_request_whatsapp":true}};
+
+                const loadScript = (src, async = true, callback = null) => {
+                    const script = document.createElement('script');
+                    script.src = src;
+                    script.async = async;
+                    if (callback) script.onload = callback;
+                    document.body.appendChild(script);
+                };
+
+                const loadSequentially = (scripts) => {
+                    if (scripts.length === 0) return;
+                    loadScript(scripts[0], true, () => loadSequentially(scripts.slice(1)));
+                };
+
+                [].forEach(src => loadScript(src, true));
+                loadSequentially(["https:\/\/modules.cashing.com.br\/warnme\/store\/bundle.js"]);
+            })()
